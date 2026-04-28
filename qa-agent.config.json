@@ -1,0 +1,17 @@
+{
+  "model": "qwen3.6:35b-a3b",
+  "maxSteps": 8,
+  "maxTokens": 8192,
+  "validation": {
+    "command": "npx playwright test --reporter=json"
+  },
+  "paths": {
+    "pages": "src/pages/",
+    "tests": "tests"
+  },
+  "browse": {
+    "appUrl": "https://playwright.dev",
+    "selectorPreference": ["data-testid", "role", "label", "id", "text", "xpath"],
+    "headed": true
+  }
+}

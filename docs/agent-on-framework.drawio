@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Agent on Framework" id="agent-on-framework">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" /><mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="t0" value="QA Agent ↔ Framework — Integration" style="text;html=1;align=center;fontSize=18;fontStyle=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="800" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- Column headers -->
+        <mxCell id="hdr_agent" value="QA Agent" style="text;html=1;align=center;fontSize=14;fontStyle=1;strokeColor=none;fillColor=none;fontColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="60" y="68" width="300" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_action" value="Action" style="text;html=1;align=center;fontSize=14;fontStyle=1;strokeColor=none;fillColor=none;fontColor=#666;" vertex="1" parent="1">
+          <mxGeometry x="420" y="68" width="220" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_fw" value="Framework" style="text;html=1;align=center;fontSize=14;fontStyle=1;strokeColor=none;fillColor=none;fontColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="720" y="68" width="560" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Separator lines -->
+        <mxCell id="sep1" value="" style="line;strokeColor=#d6b656;fillColor=none;" vertex="1" parent="1"><mxGeometry x="60" y="100" width="300" height="10" as="geometry" /></mxCell>
+        <mxCell id="sep2" value="" style="line;strokeColor=#6c8ebf;fillColor=none;" vertex="1" parent="1"><mxGeometry x="720" y="100" width="560" height="10" as="geometry" /></mxCell>
+
+        <!-- ── STEP 1: reads config ── -->
+        <mxCell id="s1_agent" value="&lt;b&gt;CLI startup&lt;/b&gt;&lt;br/&gt;src/cli.ts" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="120" width="300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_fw" value="&lt;b&gt;qa-agent.config.json&lt;/b&gt; (framework root)&lt;br/&gt;model · maxSteps · paths · validation.command" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="120" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_arr" value="① reads config" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#6c8ebf;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1_agent" target="s1_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ── STEP 2: reads common POMs ── -->
+        <mxCell id="s2_agent" value="&lt;b&gt;GENERATE phase&lt;/b&gt;&lt;br/&gt;Understands existing selectors &amp; methods" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="210" width="300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_fw" value="&lt;b&gt;src/pages/common/&lt;/b&gt; — base implementation&lt;br/&gt;LoginPage.ts · CheckoutPage.ts" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="200" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2b_fw" value="&lt;b&gt;src/pages/locales/&lt;locale&gt;/&lt;/b&gt; — overrides only&lt;br/&gt;CheckoutPage.ts (extends common)" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="260" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_arr" value="② fs.read POMs (common first, then locale)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s2_agent" target="s2_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s2b_arr" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s2_agent" target="s2b_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ── STEP 3: writes spec files ── -->
+        <mxCell id="s3_agent" value="&lt;b&gt;GENERATE phase&lt;/b&gt;&lt;br/&gt;Writes the new test" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="355" width="300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_fw" value="&lt;b&gt;tests/generic/&lt;/b&gt; — locale-agnostic spec&lt;br/&gt;login.spec.ts · checkout.spec.ts" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="345" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s3b_fw" value="&lt;b&gt;tests/locales/&lt;locale&gt;/&lt;/b&gt; — locale-specific spec&lt;br/&gt;checkout.spec.ts (mode: serial)" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="405" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_arr" value="③ test.createSpec / test.addCase" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#9673a6;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3_agent" target="s3_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s3b_arr" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#9673a6;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3_agent" target="s3b_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ── STEP 4: runs playwright ── -->
+        <mxCell id="s4_agent" value="&lt;b&gt;EXECUTE phase&lt;/b&gt;&lt;br/&gt;Runs validation.command" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="500" width="300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s4_fw" value="&lt;b&gt;npx playwright test --reporter=json&lt;/b&gt;&lt;br/&gt;Runs all projects · parallel workers · outputs results.json" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="500" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s4_arr" value="④ spawns process" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d79b00;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s4_agent" target="s4_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ── STEP 5: reads results ── -->
+        <mxCell id="s5_agent" value="&lt;b&gt;ANALYZE phase&lt;/b&gt;&lt;br/&gt;parseReport → classify failures" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="595" width="300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s5_fw" value="&lt;b&gt;results.json&lt;/b&gt;&lt;br/&gt;suites → tests → results: status · errors · duration" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="595" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s5_arr" value="⑤ reads results.json" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s5_agent" target="s5_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ── STEP 6: fix ── -->
+        <mxCell id="s6_agent" value="&lt;b&gt;FIX phase&lt;/b&gt;&lt;br/&gt;Patches POM or spec based on classification" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="690" width="300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s6a_fw" value="&lt;b&gt;pom.updateSelector / pom.editMethod&lt;/b&gt;&lt;br/&gt;src/pages/common/ or locales/&lt;locale&gt;/" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="680" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s6b_fw" value="&lt;b&gt;test.editCase&lt;/b&gt;&lt;br/&gt;tests/generic/ or tests/locales/&lt;locale&gt;/" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="740" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s6a_arr" value="⑥ if selector bad" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s6_agent" target="s6a_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s6b_arr" value="⑥ if test logic bad" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#9673a6;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s6_agent" target="s6b_fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ── Left-column vertical flow arrows (agent steps) ── -->
+        <mxCell id="v1" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;" edge="1" parent="1" source="s1_agent" target="s2_agent"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="v2" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;" edge="1" parent="1" source="s2_agent" target="s3_agent"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="v3" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;" edge="1" parent="1" source="s3_agent" target="s4_agent"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="v4" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;" edge="1" parent="1" source="s4_agent" target="s5_agent"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="v5" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;" edge="1" parent="1" source="s5_agent" target="s6_agent"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- ── Loop back: FIX → EXECUTE, runs on the right of the agent column ── -->
+        <mxCell id="loop" value="loop: re-run EXECUTE" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#9673a6;fontColor=#9673a6;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s6_agent" target="s4_agent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="715" />
+              <mxPoint x="390" y="525" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ── Done ── -->
+        <mxCell id="done" value="&lt;b&gt;Done&lt;/b&gt; — all tests pass or maxSteps reached" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="800" width="300" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="vdone" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;" edge="1" parent="1" source="s6_agent" target="done"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

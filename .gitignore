@@ -1,0 +1,7 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+results.json
+# src/config/env/.env is committed (root defaults). Use .env.local for personal/secret overrides.
+src/config/env/.env.local

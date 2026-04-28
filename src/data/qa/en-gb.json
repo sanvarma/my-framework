@@ -1,0 +1,8 @@
+{
+  "users": [
+    { "locale": "en-gb", "username": "alice@en-gb.example.com", "password": "Pass1234!" },
+    { "locale": "en-gb", "username": "bob@en-gb.example.com", "password": "Pass1234!" },
+    { "locale": "en-gb", "username": "charlie@en-gb.example.com", "password": "Pass1234!" },
+    { "locale": "en-gb", "username": "diana@en-gb.example.com", "password": "Pass1234!" }
+  ]
+}
