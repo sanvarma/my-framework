@@ -47,6 +47,17 @@ export class ConfigManager {
     return val;
   }
 
+  static getApiBaseUrl(locale: string): string {
+    const key = `BASE_API_URL_${locale.toUpperCase().replace(/-/g, '_')}`;
+    const val = process.env[key];
+    if (!val) {
+      throw new Error(
+        `Missing env var ${key} — add it to .env or src/config/env/${ConfigManager.currentEnv}.env`,
+      );
+    }
+    return val;
+  }
+
   static get(key: string, fallback?: string): string {
     const val = process.env[key] ?? fallback;
     if (val === undefined) throw new Error(`Missing env var ${key}`);

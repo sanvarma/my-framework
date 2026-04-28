@@ -14,7 +14,8 @@ Build a Playwright + TypeScript end-to-end test framework that supports:
 4. **Multi-locale modularity** — the app ships in ~100 locales. Tests split into:
    - **Generic** — run for every locale.
    - **Locale-specific** — run only for that locale.
-   Page objects follow the same pattern: a `common` default, with per-locale overrides for only what differs.
+   Page objects and API services follow the same pattern: a `common` default, with per-locale overrides for only what differs.
+5. **API testing** — headless HTTP tests via Playwright's `request` fixture. API services mirror the POM structure: `src/api/common/` default, `src/api/locales/<locale>/` overrides. Separate `<locale>-api` and `<locale>-api-specific` projects in config.
 5. **Selective execution** — pick any subset of locales from the CLI without editing code. No `forEach` over describes.
 6. **Parallelism**:
    - Multi-locale runs: full parallelism across workers.
@@ -38,9 +39,18 @@ my-framework/
 │   │   └── locales/
 │   │       └── es-pr/
 │   │           └── CheckoutPage.ts       # Override: only files that differ from common
+│   ├── api/
+│   │   ├── base/
+│   │   │   └── BaseApiService.ts         # Protected request: APIRequestContext
+│   │   ├── common/                       # Default API services (used by all locales)
+│   │   │   └── OrdersService.ts
+│   │   └── locales/
+│   │       └── es-pr/
+│   │           └── OrdersService.ts      # Override: locale-specific paths / data shapes
 │   ├── fixtures/
 │   │   ├── base.fixture.ts               # appLocale, dataCursor, testData
-│   │   └── pages.fixture.ts              # page object fixtures with locale overrides
+│   │   ├── pages.fixture.ts              # page object fixtures with locale overrides
+│   │   └── api.fixture.ts                # API service fixtures with locale overrides
 │   ├── config/
 │   │   ├── env/
 │   │   │   ├── .env                      # Root defaults — always loaded, committed
@@ -59,12 +69,18 @@ my-framework/
 │       ├── DataPool.ts
 │       └── Logger.ts
 ├── tests/
-│   ├── generic/                          # Runs for every locale
+│   ├── generic/                          # UI — runs for every locale
 │   │   ├── login.spec.ts
 │   │   └── checkout.spec.ts
-│   └── locales/
-│       └── es-pr/                        # es-pr-only tests
-│           └── checkout.spec.ts
+│   ├── locales/
+│   │   └── es-pr/                        # UI — es-pr-only tests
+│   │       └── checkout.spec.ts
+│   └── api/
+│       ├── generic/                      # API — runs for every locale
+│       │   └── orders.spec.ts
+│       └── locales/
+│           └── es-pr/                    # API — es-pr-only API tests
+│               └── orders.spec.ts
 ├── scripts/
 │   └── runner.ts                         # CLI orchestrator (Phase 4)
 ├── playwright.config.ts
@@ -76,8 +92,10 @@ my-framework/
 
 **Rules:**
 - A page object lives in `pages/common/` by default. A locale folder under `pages/locales/<locale>/` only holds files that differ. Locale files `extends` the common class and override what is necessary — never copy-paste.
+- The same rule applies to API services: `api/common/` is the default, `api/locales/<locale>/` holds only locale-specific overrides (different URL paths, different response shapes). Locale services `extends` the common service.
 - Every locale has the same data file shape, but values differ.
 - `tests/generic/**` is locale-agnostic; tests pull locale and data through fixtures.
+- `tests/api/generic/**` is locale-agnostic API tests; they use `api.fixture.ts` which automatically selects the correct service subclass for the running locale.
 - Test cards and shared credentials are env-specific (same across locales) — put them in `src/config/env/<env>.env`, not in JSON data files.
 - JSON data files hold only data that needs worker isolation (users and any other locale-specific rows that must not be shared between parallel workers).
 
@@ -87,11 +105,13 @@ my-framework/
 
 Do **not** loop over locales inside test code. Use Playwright **projects**. For each locale, generate two projects:
 
-- `<locale>-generic` — points at `tests/generic`.
-- `<locale>-specific` — points at `tests/locales/<locale>` (only created if that directory exists).
+- `<locale>-generic` — points at `tests/generic` (UI, browser).
+- `<locale>-specific` — points at `tests/locales/<locale>` (UI, browser; only created if that directory exists).
+- `<locale>-api` — points at `tests/api/generic` (headless HTTP; `baseURL` set to the API origin).
+- `<locale>-api-specific` — points at `tests/api/locales/<locale>` (headless HTTP; only created if that directory exists).
 
 This gives:
-- CLI selection: `--project=en-gb-generic --project=es-pr-specific`
+- CLI selection: `--project=en-gb-generic --project=es-pr-api`
 - Free parallelism across workers.
 - Per-locale reports out of the box.
 - CI sharding via `--shard=1/N`.
@@ -137,6 +157,7 @@ CLI env vars                 ← win over both files
 - `ConfigManager.load(env)` — called once in `playwright.config.ts` before projects are built.
 - `ConfigManager.getEnv()` — current env name.
 - `ConfigManager.getBaseUrl(locale)` — reads `BASE_URL_<LOCALE>` from `process.env`. Throws if missing.
+- `ConfigManager.getApiBaseUrl(locale)` — reads `BASE_API_URL_<LOCALE>` from `process.env`. Throws if missing. Used by `<locale>-api` projects.
 - `ConfigManager.get(key, fallback?)` — generic getter.
 
 ### Env file shapes
@@ -148,12 +169,16 @@ TEST_ENV=qa
 WORKERS=2
 BASE_URL_EN_GB=https://qa.en-gb.example.com
 BASE_URL_ES_PR=https://qa.es-pr.example.com
+BASE_API_URL_EN_GB=https://api.qa.en-gb.example.com
+BASE_API_URL_ES_PR=https://api.qa.es-pr.example.com
 ```
 
 `src/config/env/staging.env` (staging overrides):
 ```
 BASE_URL_EN_GB=https://staging.en-gb.example.com
 BASE_URL_ES_PR=https://staging.es-pr.example.com
+BASE_API_URL_EN_GB=https://api.staging.en-gb.example.com
+BASE_API_URL_ES_PR=https://api.staging.es-pr.example.com
 TEST_CARD_NUMBER=4111111111111111
 TEST_CARD_CVV=123
 TEST_CARD_EXPIRY=12/26
@@ -217,8 +242,9 @@ Static JSON handles preset users. For transient data (carts, orders minted mid-t
 `src/config/globalSetup.ts` runs **once before any worker starts**. It checks:
 
 1. `BASE_URL_<LOCALE>` is set for every requested locale.
-2. `src/data/<env>/<locale>.json` exists for every requested locale.
-3. Every key in the data file has at least as many rows as there are configured workers.
+2. `BASE_API_URL_<LOCALE>` is set for every requested locale — only if `tests/api/` folder exists (skipped if no API tests are present).
+3. `src/data/<env>/<locale>.json` exists for every requested locale.
+4. Every key in the data file has at least as many rows as there are configured workers.
 
 If any check fails, all errors are printed together and the run is aborted before a single test starts. This gives a fast, clear signal rather than mid-run worker failures.
 
@@ -226,7 +252,7 @@ If any check fails, all errors are printed together and the run is aborted befor
 
 ## 7. Fixtures
 
-Two fixture files. Tests import from `pages.fixture.ts`, which extends `base.fixture.ts`.
+Three fixture files. UI tests import from `pages.fixture.ts`; API tests import from `api.fixture.ts`. Both extend `base.fixture.ts`.
 
 ### `base.fixture.ts` — worker-scoped data
 
@@ -250,6 +276,23 @@ const checkoutByLocale: Partial<Record<string, new (p: Page) => CheckoutPage>> =
 
 If `appLocale` is not in the map, fall back to the common class. Re-export `expect` from this file so tests have one import.
 
+### `api.fixture.ts` — API services with locale overrides
+
+Same pattern as `pages.fixture.ts` but for API services. Uses Playwright's `request` fixture (`APIRequestContext`) — no browser is launched. Each service fixture picks the locale-specific subclass if registered, else the common service:
+
+```ts
+const ordersByLocale: Partial<Record<string, new (r: APIRequestContext) => OrdersService>> = {
+  'es-pr': ESPROrdersService,
+};
+
+ordersService: async ({ request, appLocale }, use) => {
+  const Cls = ordersByLocale[appLocale] ?? OrdersService;
+  await use(new Cls(request));
+},
+```
+
+The `baseURL` for API projects is set to the API origin (`BASE_API_URL_<LOCALE>`), so service calls resolve correctly without specifying a host in the service class.
+
 ---
 
 ## 8. Page Object Conventions
@@ -264,7 +307,26 @@ Selector standard: `data-test="..."` attributes only. No CSS classes, no XPath, 
 
 ---
 
-## 9. Single-Locale Mode: File-Parallel, Test-Sequential
+## 9. API Service Conventions
+
+- All API services extend `BaseApiService`, which holds `protected readonly request: APIRequestContext`.
+- Services use `this.request.get/post/delete/patch` — paths are relative; `baseURL` is set per project in config.
+- A service lives in `api/common/` by default. A locale folder under `api/locales/<locale>/` only holds files that differ. Locale services `extends` the common service and override only the changed methods.
+- No assertions inside services. Assertions live in tests (`expect(response.status()).toBe(200)`).
+- Why locale override services instead of locale-specific test files only: locale API paths and response shapes differ at the service layer. Keeping the override in the service class means generic tests exercise the correct paths for every locale automatically — no locale `if` branches in test code.
+
+```ts
+// api/locales/es-pr/OrdersService.ts
+export class OrdersService extends OrdersService {
+  override async getOrder(orderId: string) {
+    return this.request.get(`/es-pr/orders/${orderId}`);
+  }
+}
+```
+
+---
+
+## 11. Single-Locale Mode: File-Parallel, Test-Sequential
 
 Per-file directive:
 ```ts
@@ -280,7 +342,7 @@ Combined with worker-scoped data slicing:
 
 ---
 
-## 10. CLI Runner
+## 12. CLI Runner
 
 `scripts/runner.ts` wraps `npx playwright test`. Options:
 
@@ -301,7 +363,7 @@ It expands `locales` × `scope` into `--project=<locale>-<scope>` flags, sets `T
 
 ---
 
-## 11. Tagging
+## 13. Tagging
 
 Tags live in test titles: `test('@smoke logs in', ...)`. Filter via `--grep`. Standard tags:
 - `@smoke` — fast, must-pass-before-merge.
@@ -311,7 +373,7 @@ Tags live in test titles: `test('@smoke logs in', ...)`. Filter via `--grep`. St
 
 ---
 
-## 12. Reporting
+## 14. Reporting
 
 - `list` — terminal.
 - `html` — `playwright-report/`, not auto-opened.
@@ -321,7 +383,7 @@ Consider Allure or Currents.dev later if HTML report doesn't scale.
 
 ---
 
-## 13. QA Agent Integration
+## 15. QA Agent Integration
 
 `qa-agent.config.json` at the project root configures the qa-agent (from `qa-agent/`) to generate and validate tests against this framework:
 
@@ -347,7 +409,7 @@ Consider Allure or Currents.dev later if HTML report doesn't scale.
 
 ---
 
-## 14. Other Standards
+## 16. Other Standards
 
 - **Auth**: cache login via `storageState` per worker in `globalSetup` once core flows are stable.
 - **Tracing**: `trace: 'retain-on-failure'`, screenshots and video on failure.
@@ -359,7 +421,7 @@ Consider Allure or Currents.dev later if HTML report doesn't scale.
 
 ---
 
-## 15. Build Phases
+## 17. Build Phases
 
 Build in this order. Do not proceed to the next phase until the current one runs green.
 
@@ -386,8 +448,18 @@ Build in this order. Do not proceed to the next phase until the current one runs
 - `tests/locales/es-pr/checkout.spec.ts` with `mode: 'serial'`.
 - Run for `LOCALES=en-gb,es-pr`. Verify both projects execute and es-pr uses the override class.
 
+**Phase 3.5 — API testing** ✓
+- `BASE_API_URL_<LOCALE>` vars in `.env` and `qa.env`.
+- `ConfigManager.getApiBaseUrl(locale)` + validation in `globalSetup.ts`.
+- `<locale>-api` and `<locale>-api-specific` projects in `playwright.config.ts`.
+- `src/api/base/BaseApiService.ts` + `src/api/common/OrdersService.ts`.
+- `src/api/locales/es-pr/OrdersService.ts` override.
+- `src/fixtures/api.fixture.ts` with locale override map.
+- `tests/api/generic/orders.spec.ts` + `tests/api/locales/es-pr/orders.spec.ts`.
+- Run `--project=en-gb-api --project=es-pr-api`. Verify each locale hits the correct API origin and es-pr uses locale paths.
+
 **Phase 4 — CLI runner + CI**
-- `scripts/runner.ts` (commander-based).
+- `scripts/runner.ts` (commander-based). Add `api` as a valid `--scope` option alongside `generic`, `specific`, `both`.
 - GitHub Actions YAML running `runner.ts` with sharding.
 
 **Phase 5 — Polish**
@@ -398,9 +470,8 @@ Build in this order. Do not proceed to the next phase until the current one runs
 
 ---
 
-## 16. Out of Scope (v1)
+## 18. Out of Scope (v1)
 
 - Mobile (Playwright supports it; add later as a project).
 - Visual regression (`toHaveScreenshot`) — add per-locale once UI stabilizes.
-- API-only test layer.
 - Performance / load testing.

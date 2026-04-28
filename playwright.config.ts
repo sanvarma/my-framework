@@ -21,9 +21,12 @@ const workerCount = process.env.WORKERS
 const projects: PlaywrightTestProject[] = [];
 
 for (const locale of locales) {
-  const baseURL = ConfigManager.getBaseUrl(locale);
-  const specificDir = path.resolve(__dirname, `tests/locales/${locale}`);
+  const baseURL    = ConfigManager.getBaseUrl(locale);
+  const apiBaseURL = ConfigManager.getApiBaseUrl(locale);
+  const specificDir    = path.resolve(__dirname, `tests/locales/${locale}`);
+  const apiSpecificDir = path.resolve(__dirname, `tests/api/locales/${locale}`);
 
+  // UI projects
   projects.push({
     name: `${locale}-generic`,
     testDir: './tests/generic',
@@ -37,6 +40,24 @@ for (const locale of locales) {
       name: `${locale}-specific`,
       testDir: `./tests/locales/${locale}`,
       use: { baseURL },
+      metadata: { appLocale: locale },
+    });
+  }
+
+  // API projects — no browser; baseURL points to the API origin
+  projects.push({
+    name: `${locale}-api`,
+    testDir: './tests/api/generic',
+    use: { baseURL: apiBaseURL },
+    metadata: { appLocale: locale },
+    grepInvert: new RegExp(`@skip-${locale}`),
+  });
+
+  if (fs.existsSync(apiSpecificDir)) {
+    projects.push({
+      name: `${locale}-api-specific`,
+      testDir: `./tests/api/locales/${locale}`,
+      use: { baseURL: apiBaseURL },
       metadata: { appLocale: locale },
     });
   }

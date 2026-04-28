@@ -12,21 +12,31 @@ export default async function globalSetup(): Promise<void> {
 
   const errors: string[] = [];
 
+  const hasApiTests = fs.existsSync(path.resolve(__dirname, '../../tests/api'));
+
   for (const locale of locales) {
-    // 1. Base URL env var is set
+    // 1. UI base URL env var is set
     const urlKey = `BASE_URL_${locale.toUpperCase().replace(/-/g, '_')}`;
     if (!process.env[urlKey]) {
       errors.push(`[${locale}] Missing env var ${urlKey}`);
     }
 
-    // 2. Data file exists
+    // 2. API base URL env var is set (only required when tests/api/ exists)
+    if (hasApiTests) {
+      const apiUrlKey = `BASE_API_URL_${locale.toUpperCase().replace(/-/g, '_')}`;
+      if (!process.env[apiUrlKey]) {
+        errors.push(`[${locale}] Missing env var ${apiUrlKey} — required for API tests`);
+      }
+    }
+
+    // 3. Data file exists
     const dataFile = path.resolve(__dirname, `../data/${env}/${locale}.json`);
     if (!fs.existsSync(dataFile)) {
       errors.push(`[${locale}] Missing data file: src/data/${env}/${locale}.json`);
       continue;
     }
 
-    // 3. Every key has enough rows to cover all workers (at least 1 row per worker)
+    // 4. Every key has enough rows to cover all workers (at least 1 row per worker)
     const data = JSON.parse(fs.readFileSync(dataFile, 'utf-8')) as Record<string, unknown[]>;
     for (const [key, rows] of Object.entries(data)) {
       if (rows.length < workers) {
