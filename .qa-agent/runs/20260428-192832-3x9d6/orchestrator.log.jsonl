@@ -1,5 +1,0 @@
-{"ts":"2026-04-28T13:58:32.603Z","level":"info","phase":"init","event":"run.start","attempt":0,"runId":"20260428-192832-3x9d6","data":{"testCase":"search box is visible on docs page","maxAttempts":8,"browseEnabled":true}}
-{"ts":"2026-04-28T13:58:33.868Z","level":"info","phase":"init","event":"mcp.started","attempt":0,"runId":"20260428-192832-3x9d6","data":{"tools":["browse.navigate","browse.snapshot","browse.click","browse.hover","browse.type"],"headed":true}}
-{"ts":"2026-04-28T13:58:33.870Z","level":"info","phase":"generate","event":"phase.enter","attempt":1,"runId":"20260428-192832-3x9d6"}
-{"ts":"2026-04-28T13:58:35.467Z","level":"error","phase":"generate","event":"phase.error","attempt":1,"runId":"20260428-192832-3x9d6","data":{"message":"Ollama HTTP 404 Not Found: "}}
-{"ts":"2026-04-28T13:58:35.509Z","level":"info","phase":"done","event":"mcp.stopped","attempt":0,"runId":"20260428-192832-3x9d6"}

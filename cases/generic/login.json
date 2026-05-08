@@ -1,0 +1,11 @@
+{
+  "title": "user can log in with valid credentials",
+  "localeScope": "generic",
+  "steps": [
+    "Navigate to the login page",
+    "Enter username 'standard_user' and password 'secret_sauce'",
+    "Click the Login button",
+    "Assert the inventory page is displayed"
+  ],
+  "expected": "User is redirected to /inventory.html and the product grid is visible"
+}

@@ -1,5 +1,0 @@
-{"ts":"2026-04-28T13:53:03.144Z","level":"info","phase":"init","event":"run.start","attempt":0,"runId":"20260428-192303-kcek3","data":{"testCase":"get started link is visible on home","maxAttempts":8,"browseEnabled":true}}
-{"ts":"2026-04-28T13:53:06.737Z","level":"info","phase":"init","event":"mcp.started","attempt":0,"runId":"20260428-192303-kcek3","data":{"tools":["browse.navigate","browse.snapshot","browse.click","browse.hover","browse.type"],"headed":true}}
-{"ts":"2026-04-28T13:53:06.740Z","level":"info","phase":"generate","event":"phase.enter","attempt":1,"runId":"20260428-192303-kcek3"}
-{"ts":"2026-04-28T13:53:06.742Z","level":"error","phase":"generate","event":"phase.error","attempt":1,"runId":"20260428-192303-kcek3","data":{"message":"Cannot read properties of undefined (reading 'complete')"}}
-{"ts":"2026-04-28T13:53:06.924Z","level":"info","phase":"done","event":"mcp.stopped","attempt":0,"runId":"20260428-192303-kcek3"}

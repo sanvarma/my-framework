@@ -1,0 +1,15 @@
+{
+  "title": "user can add a product to cart and complete checkout",
+  "localeScope": "generic",
+  "steps": [
+    "Log in with username 'standard_user' and password 'secret_sauce'",
+    "Add the first product on the inventory page to the cart",
+    "Click the cart icon to open the cart",
+    "Click Checkout",
+    "Fill in first name, last name, and postal code",
+    "Click Continue",
+    "Click Finish to complete the order",
+    "Assert the order confirmation message is displayed"
+  ],
+  "expected": "Checkout complete page shows 'Thank you for your order!' after finishing the purchase"
+}

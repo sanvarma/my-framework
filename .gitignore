@@ -1,7 +1,19 @@
 node_modules/
 dist/
+
+# Playwright output
 playwright-report/
 test-results/
 results.json
+blob-report/
+.cache/
+
 # src/config/env/.env is committed (root defaults). Use .env.local for personal/secret overrides.
 src/config/env/.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.qa-agent/

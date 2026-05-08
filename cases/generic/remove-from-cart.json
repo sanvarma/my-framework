@@ -1,0 +1,13 @@
+{
+  "title": "user can remove a product from the cart",
+  "localeScope": "generic",
+  "steps": [
+    "Log in with username 'standard_user' and password 'secret_sauce'",
+    "Add the first product on the inventory page to the cart",
+    "Assert the cart badge shows 1 item",
+    "Click the cart icon to open the cart",
+    "Click Remove on the product",
+    "Assert the cart is empty"
+  ],
+  "expected": "Cart is empty after removing the product and the cart badge disappears"
+}

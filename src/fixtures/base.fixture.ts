@@ -7,6 +7,7 @@ import { ConfigManager } from '../config/ConfigManager';
 
 type TestFixtures = {
   testData: <T>(key: string) => T;
+  _autoNav: void;
 };
 
 type WorkerFixtures = {
@@ -50,6 +51,14 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   testData: async ({ dataCursor }, use) => {
     await use(<T>(key: string) => dataCursor.next<T>(key));
   },
+
+  _autoNav: [
+    async ({ page, baseURL }, use) => {
+      if (baseURL) await page.goto(baseURL);
+      await use();
+    },
+    { auto: true },
+  ],
 });
 
 export { expect } from '@playwright/test';
