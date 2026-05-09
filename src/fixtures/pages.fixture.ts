@@ -3,30 +3,33 @@ import type { Page } from '@playwright/test';
 import { LoginPage } from '../pages/common/LoginPage';
 import { InventoryPage } from '../pages/common/InventoryPage';
 import { CartPage } from '../pages/common/CartPage';
-import { CheckoutStepOnePage } from '../pages/common/CheckoutStepOnePage';
-import { CheckoutStepTwoPage } from '../pages/common/CheckoutStepTwoPage';
+import { CheckoutPage } from '../pages/common/CheckoutPage';
 import { CheckoutCompletePage } from '../pages/common/CheckoutCompletePage';
+import { CheckoutOverviewPage } from '../pages/common/CheckoutOverviewPage';
 
 type PageFixtures = {
   loginPage: LoginPage;
   inventoryPage: InventoryPage;
   cartPage: CartPage;
-  checkoutStepOnePage: CheckoutStepOnePage;
-  checkoutStepTwoPage: CheckoutStepTwoPage;
+  checkoutPage: CheckoutPage;
   checkoutCompletePage: CheckoutCompletePage;
- };
+  checkoutOverviewPage: CheckoutOverviewPage;
+};
 
+9
 const loginPageByLocale: Partial<Record<string, new (p: Page) => LoginPage>> = {};
 
 const inventoryPageByLocale: Partial<Record<string, new (p: Page) => InventoryPage>> = {};
 
 const cartPageByLocale: Partial<Record<string, new (p: Page) => CartPage>> = {};
 
-const checkoutStepOnePageByLocale: Partial<Record<string, new (p: Page) => CheckoutStepOnePage>> = {};
-
-const checkoutStepTwoPageByLocale: Partial<Record<string, new (p: Page) => CheckoutStepTwoPage>> = {};
+const checkoutPageByLocale: Partial<Record<string, new (p: Page) => CheckoutPage>> = {};
 
 const checkoutCompletePageByLocale: Partial<Record<string, new (p: Page) => CheckoutCompletePage>> = {};
+
+const checkoutOverviewPageByLocale: Partial<Record<string, new (p: Page) => CheckoutOverviewPage>> = {};
+
+
 
 
 
@@ -48,16 +51,16 @@ export const test = base.extend<PageFixtures>({
         const Cls = cartPageByLocale[appLocale] ?? CartPage;
         await use(new Cls(page));
       },
-  checkoutStepOnePage: async ({ page, appLocale }, use) => {
-        const Cls = checkoutStepOnePageByLocale[appLocale] ?? CheckoutStepOnePage;
-        await use(new Cls(page));
-      },
-  checkoutStepTwoPage: async ({ page, appLocale }, use) => {
-        const Cls = checkoutStepTwoPageByLocale[appLocale] ?? CheckoutStepTwoPage;
+  checkoutPage: async ({ page, appLocale }, use) => {
+        const Cls = checkoutPageByLocale[appLocale] ?? CheckoutPage;
         await use(new Cls(page));
       },
   checkoutCompletePage: async ({ page, appLocale }, use) => {
         const Cls = checkoutCompletePageByLocale[appLocale] ?? CheckoutCompletePage;
+        await use(new Cls(page));
+      },
+  checkoutOverviewPage: async ({ page, appLocale }, use) => {
+        const Cls = checkoutOverviewPageByLocale[appLocale] ?? CheckoutOverviewPage;
         await use(new Cls(page));
       }
 });

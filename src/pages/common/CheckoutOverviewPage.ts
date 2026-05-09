@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test';
 import { BasePage } from '../base/BasePage';
 
-export class CheckoutStepTwoPage extends BasePage {
+export class CheckoutOverviewPage extends BasePage {
   readonly finishButton = this.loc("button[data-test='finish']");
 
   constructor(page: Page) {
@@ -9,7 +9,8 @@ export class CheckoutStepTwoPage extends BasePage {
   }
 
   override async goto() {
-    await super.goto('/checkout-step-two.html');
-    await this.waitForReady();
+    const basePage = this as any;
+    basePage.goto('/checkout-step-two.html');
+    this.waitForReady();
   }
 }

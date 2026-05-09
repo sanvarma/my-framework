@@ -1,7 +1,9 @@
 {
   "users": [
+    { "locale": "en-gb", "username": "standard_user", "password": "secret_sauce" },
+    { "locale": "en-gb", "username": "standard_user", "password": "secret_sauce" },
+    { "locale": "en-gb", "username": "standard_user", "password": "secret_sauce" },
     { "locale": "en-gb", "username": "standard_user", "password": "secret_sauce" }
-    
   ]
 }
 

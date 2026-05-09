@@ -1,7 +1,7 @@
 {
   "model": "claude-haiku-4-5-20251001",
   "maxTokens": 8192,
-  "maxFixAttempts": 3,
+  "maxFixAttempts": 1,
   "validation": {
     "command": "npx playwright test --reporter=json"
   },
@@ -11,10 +11,23 @@
   },
   "browse": {
     "baseUrl": "https://www.saucedemo.com",
-    "selectorPreference": ["data-testid", "role", "label", "id", "text", "xpath"],
+    "selectorPreference": ["data-test", "data-testid", "role", "label", "id", "text", "xpath"],
     "headed": true,
     "email": "standard_user",
     "password": "secret_sauce",
     "maxSnapshotLines": 60
+  },
+  "setupFlows": {
+  "cart": [
+    { "action": "login" },
+    { "action": "click", "pom": "InventoryPage", "field": "firstProductAddButton" },
+    { "action": "click", "pom": "InventoryPage", "field": "cartIcon" }
+  ],
+  "checkout": [
+    { "action": "login" },
+    { "action": "click", "pom": "InventoryPage", "field": "firstProductAddButton" },
+    { "action": "click", "pom": "InventoryPage", "field": "cartIcon" },
+    { "action": "click", "pom": "CartPage", "field": "checkoutButton" }
+  ]
   }
 }

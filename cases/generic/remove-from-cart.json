@@ -2,7 +2,7 @@
   "title": "user can remove a product from the cart",
   "localeScope": "generic",
   "steps": [
-    "Log in with username 'standard_user' and password 'secret_sauce'",
+    "Log in with credentials from the test data pool",
     "Add the first product on the inventory page to the cart",
     "Assert the cart badge shows 1 item",
     "Click the cart icon to open the cart",

@@ -1,0 +1,10 @@
+{
+  "title": "user can sort products by price low to high",
+  "localeScope": "generic",
+  "steps": [
+    "Log in with username 'standard_user' and password 'secret_sauce'",
+    "On the inventory page, select 'Price (low to high)' from the sort dropdown",
+    "Assert the first product price is lower than the last product price"
+  ],
+  "expected": "Products are sorted by price from lowest to highest"
+}

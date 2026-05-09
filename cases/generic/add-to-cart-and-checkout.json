@@ -2,7 +2,7 @@
   "title": "user can add a product to cart and complete checkout",
   "localeScope": "generic",
   "steps": [
-    "Log in with username 'standard_user' and password 'secret_sauce'",
+    "Log in with credentials from the test data pool",
     "Add the first product on the inventory page to the cart",
     "Click the cart icon to open the cart",
     "Click Checkout",

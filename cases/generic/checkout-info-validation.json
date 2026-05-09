@@ -1,0 +1,13 @@
+{
+  "title": "user sees error when submitting checkout with missing information",
+  "localeScope": "generic",
+  "steps": [
+    "Log in with credentials from the test data pool",
+    "Add the first product to the cart",
+    "Click the cart icon to open the cart",
+    "Click Checkout",
+    "Click Continue without filling in any information",
+    "Assert an error message is displayed"
+  ],
+  "expected": "An error message appears indicating required fields are missing"
+}

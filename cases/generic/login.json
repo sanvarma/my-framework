@@ -3,7 +3,7 @@
   "localeScope": "generic",
   "steps": [
     "Navigate to the login page",
-    "Enter username 'standard_user' and password 'secret_sauce'",
+    "Enter credentials from the test data pool",
     "Click the Login button",
     "Assert the inventory page is displayed"
   ],
